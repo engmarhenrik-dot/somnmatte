@@ -391,12 +391,12 @@ function draw() {
 }
 au.ontimeupdate = draw;
 au.onplaying = () => {
-  if (state !== 'ready' && state !== 'paused') return;
+  if (vis || (state !== 'ready' && state !== 'paused')) return;
   state = 'on'; $('hold').textContent = 'Pausa'; $('hold').hidden = false;
   draw(); wake();
 };
 au.onpause = () => {
-  if (state !== 'on' || au.ended) return;
+  if (vis || state !== 'on' || au.ended) return;
   state = 'paused'; $('hold').textContent = 'Fortsätt'; $('now').textContent = 'Pausad'; wake();
 };
 au.onended = () => { if (state === 'on' && !vis) finish(); };
