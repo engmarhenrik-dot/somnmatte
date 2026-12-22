@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sömnmatte</title>
-<meta name="claude:search" content="Sömnmatte läser upp enkla, slumpade plustal med inspelad svensk röst inför sömnen. Man väljer svårighet, vilka tal som ska plussas, tempo och timer, trycker på Starta och räknar i huvudet; svaren ges aldrig. Rösten kan stängas av så att talen bara visas. Mörk nattsida med en måne som krymper medan tiden går. Bedtime mental arithmetic, sleep timer, text to speech.">
+<meta name="claude:search" content="Sömnmatte läser upp enkla, slumpade plustal med inspelad svensk röst inför sömnen. Man väljer vilka tal som ska plussas, tempo och timer, trycker på Starta och räknar i huvudet; svaren ges aldrig. Rösten kan stängas av så att talen bara visas. Mörk nattsida med en måne som krymper medan tiden går. Bedtime mental arithmetic, sleep timer, text to speech.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c2024">
 <link rel="icon" href="ikon-192.png">
@@ -24,12 +24,6 @@ fieldset{border:0;margin:26px 0 0;padding:0}
 legend,.row{font-weight:700;padding:0}
 .row{display:flex;justify-content:space-between;gap:12px}
 .row output{color:var(--rose);font-variant-numeric:tabular-nums;white-space:nowrap}
-#levels{display:grid;gap:6px;margin-top:8px}
-#levels label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:0 16px;border-radius:14px;background:var(--field);cursor:pointer}
-#levels input{position:absolute;opacity:0}
-#levels span{color:var(--soft);font-variant-numeric:tabular-nums}
-#levels label:has(:checked){background:var(--moon);color:#0c2024;font-weight:700}
-#levels label:has(:checked) span{color:#33484a}
 .set{margin-top:24px}
 input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#2b5057}
@@ -39,7 +33,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .check{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:16px;cursor:pointer}
 .check input{width:24px;height:24px;accent-color:var(--moon)}
 button{min-height:48px;padding:0 20px;border:0;border-radius:14px;background:var(--field);color:var(--ink);font:700 17px Nunito,system-ui,sans-serif;cursor:pointer}
-:focus-visible,#levels label:has(:focus-visible),#mode label:has(:focus-visible){outline:3px solid var(--rose);outline-offset:2px}
+:focus-visible,#mode label:has(:focus-visible){outline:3px solid var(--rose);outline-offset:2px}
 .note{margin:12px 0 0;color:var(--rose);font-size:15px}
 .tip{color:var(--soft);font-size:15px;margin:20px 0 0}
 .go{position:sticky;bottom:0;padding:16px 0 calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 16px)}
@@ -85,13 +79,11 @@ fieldset .tip{margin:10px 0}
     <label for="mt"><input type="radio" name="mode" id="mt" value="0">Utan ljud</label>
   </div>
 
-  <fieldset><legend>Svårighet</legend><div id="levels"></div></fieldset>
-
-  <fieldset><legend>Tal att räkna med på nivån <span id="lname"></span></legend>
+  <fieldset><legend>Tal att räkna med</legend>
     <div class="span"><span>Första talet</span><input id="a0" inputmode="numeric" autocomplete="off" aria-label="Första talet, minst"><span>till</span><input id="a1" inputmode="numeric" autocomplete="off" aria-label="Första talet, högst"></div>
     <div class="span"><span>Plussa med</span><input id="b0" inputmode="numeric" autocomplete="off" aria-label="Plussa med, minst"><span>till</span><input id="b1" inputmode="numeric" autocomplete="off" aria-label="Plussa med, högst"></div>
     <p class="tip" id="rnote" role="status">Första talet kan vara 1 till 9999, det andra 1 till 999.</p>
-    <button id="reset" type="button" hidden>Återställ nivån</button>
+    <button id="reset" type="button" hidden>Återställ till 101–999 och 3–7</button>
   </fieldset>
 
   <div class="set"><label class="row" for="pauseN">Tid att tänka, sekunder</label>
@@ -128,21 +120,19 @@ fieldset .tip{margin:10px 0}
 {
 const $ = id => document.getElementById(id);
 
-// a och b är förvalt [minsta, största] för de två talen
-const LEVELS = [
-  {name: 'Mycket lätt', a: [11, 99],     b: [2, 9]},
-  {name: 'Lätt',        a: [101, 999],   b: [3, 7]},
-  {name: 'Medel',       a: [101, 999],   b: [11, 99]},
-  {name: 'Svår',        a: [101, 999],   b: [101, 999]},
-  {name: 'Mycket svår', a: [1001, 9999], b: [101, 999]}
-];
 const LIMIT = {a: 9999, b: 999};
 
 // ---- Inställningar, sparas på telefonen ----
-const set = {level: 1, pause: 8, speed: 100, mins: 20, fade: true, sound: true, ranges: {}, t: 0};
+// a och b är [minsta, största] för de två talen
+const START = {a: [101, 999], b: [3, 7]};
+const set = {...START, pause: 8, speed: 100, mins: 20, fade: true, sound: true, t: 0};
 const adopt = o => {
+  // Äldre versioner sparade en svårighetsnivå med eget spann. Gör om den till a och b.
+  if (o && !o.a && 'level' in o) {
+    const old = [{a: [11, 99], b: [2, 9]}, START, {a: [101, 999], b: [11, 99]}, {a: [101, 999], b: [101, 999]}, {a: [1001, 9999], b: [101, 999]}];
+    o = {...o, ...(o.ranges?.[o.level] || old[o.level])};
+  }
   for (const k in set) if (o && typeof o[k] === typeof set[k]) set[k] = o[k];
-  if (!LEVELS[set.level]) set.level = 1;
 };
 try { adopt(JSON.parse(localStorage.getItem('somnmatte'))); } catch {}
 const store = () => { try { localStorage.setItem('somnmatte', JSON.stringify(set)); } catch {} };
@@ -153,11 +143,6 @@ const push = () => {
 };
 const save = () => { set.t = Date.now(); store(); push(); };
 
-$('levels').innerHTML = LEVELS.map((l, i) =>
-  `<label for="lv${i}"><input type="radio" name="lv" id="lv${i}" value="${i}">${l.name}<span id="sp${i}"></span></label>`).join('');
-
-// Egna spann sparas per nivå i set.ranges, annars gäller nivåns förval
-const range = (k, i = set.level) => (set.ranges[i] || LEVELS[i])[k];
 const rnd = ([lo, hi]) => lo + Math.floor(Math.random() * (hi - lo + 1));
 const sp = n => String(n).replace(/^(\d)(\d{3})$/, '$1 $2');
 const sec = n => String(n).replace('.', ',');
@@ -175,31 +160,27 @@ const show = () => {
     : 'Varje tal visas 1 sekund plus tiden att tänka. Appen spelar inget ljud, så egen musik kan fortsätta.';
 };
 const showRange = () => {
-  $('ex').textContent = `${sp(rnd(range('a')))} + ${rnd(range('b'))}`;
-  $('lv' + set.level).checked = true;
-  $('lname').textContent = LEVELS[set.level].name;
-  for (const k of ['a', 'b']) range(k).forEach((v, i) => { $(k + i).value = v; });
-  LEVELS.forEach((_, i) => { $('sp' + i).textContent = `${range('a', i).join('–')} + ${range('b', i).join('–')}`; });
-  $('reset').hidden = !set.ranges[set.level];
+  $('ex').textContent = `${sp(rnd(set.a))} + ${rnd(set.b)}`;
+  for (const k of ['a', 'b']) set[k].forEach((v, i) => { $(k + i).value = v; });
+  $('reset').hidden = set.a + '' === START.a + '' && set.b + '' === START.b + '';
 };
 const rangeChanged = () => { save(); showRange(); if (set.sound) getClips().catch(() => {}); };
 const HELP = $('rnote').textContent;
-$('levels').onchange = e => { set.level = +e.target.value; $('rnote').textContent = HELP; rangeChanged(); };
 for (const k of ['a', 'b']) for (const i of [0, 1]) {
   $(k + i).onfocus = e => e.target.select();
   $(k + i).onchange = e => {
     const n = parseInt(e.target.value.replace(/\s/g, ''), 10);
     if (!Number.isFinite(n)) return showRange();
-    const v = Math.min(LIMIT[k], Math.max(1, n)), r = [...range(k)];
+    const v = Math.min(LIMIT[k], Math.max(1, n)), r = [...set[k]];
     r[i] = v;
     // Om minst blir större än högst följer det andra värdet med
     if (r[0] > r[1]) r[1 - i] = v;
     $('rnote').textContent = v === n ? HELP : `Talet måste vara mellan 1 och ${LIMIT[k]}, så det blev ${v}.`;
-    set.ranges[set.level] = {a: range('a'), b: range('b'), [k]: r};
+    set[k] = r;
     rangeChanged();
   };
 }
-$('reset').onclick = () => { delete set.ranges[set.level]; $('rnote').textContent = HELP; rangeChanged(); };
+$('reset').onclick = () => { Object.assign(set, START); $('rnote').textContent = HELP; rangeChanged(); };
 
 const setPause = n => {
   if (Number.isFinite(n)) set.pause = Math.round(Math.min(60, Math.max(0, n)) * 10) / 10;
@@ -222,7 +203,7 @@ show();
 // Varje fil har 25 tal i följd (a0 = 1-24, a1 = 25-49 ...). Breda spann använder åtta slumpade filer per besök.
 const order = Array.from({length: 40}, (_, i) => [Math.random(), i]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 function pool(k) {
-  const [lo, hi] = range(k), by = {};
+  const [lo, hi] = set[k], by = {};
   for (let n = lo; n <= hi; n++) (by[n % 1000 ? Math.floor(n % 1000 / 25) : 't'] ??= []).push(n);
   const files = order.filter(i => by[i]).slice(0, 8);
   if (by.t && (k === 'a')) files.push('t');
@@ -236,7 +217,7 @@ const load = f => cache[f] ??= fetch(`tal/${f}.json`).then(r => {
 async function getClips() {
   const a = pool('a'), b = pool('b');
   const files = new Set([...a.files, ...b.files]);
-  if (range('a')[1] > 1000) files.add('t');
+  if (set.a[1] > 1000) files.add('t');
   return {a: a.nums, b: b.nums, mp3: Object.assign({}, ...await Promise.all([...files].map(load)))};
 }
 showRange();
@@ -361,7 +342,7 @@ function visTick() {
   if (p >= vis.total) return finish();
   if (p >= vis.next) {
     let q, tries = 0;
-    do q = `${sp(rnd(range('a')))} + ${rnd(range('b'))}`; while (q === last && ++tries < 20);
+    do q = `${sp(rnd(set.a))} + ${rnd(set.b)}`; while (q === last && ++tries < 20);
     last = vis.text = q;
     vis.next = p + 1 + set.pause;
     $('now').animate?.([{opacity: 0}, {}], {duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 400});
