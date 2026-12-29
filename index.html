@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sömnmatte</title>
-<meta name="claude:search" content="Sömnmatte läser upp enkla, slumpade plustal med inspelad svensk röst inför sömnen. Man väljer vilka tal som ska plussas, tempo och timer, trycker på Starta och räknar i huvudet; svaren ges aldrig. Rösten kan stängas av så att talen bara visas. Mörk nattsida med en måne som krymper medan tiden går. Bedtime mental arithmetic, sleep timer, text to speech.">
+<meta name="claude:search" content="Sömnmatte visar enkla, slumpade plustal inför sömnen med fyra svarsalternativ att trycka på. Helt tyst och utan klocka: nästa tal kommer först när man har svarat rätt. Man väljer vilka tal som ska plussas. Mörk nattsida. Bedtime mental arithmetic, multiple choice, silent, self-paced.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c2024">
 <link rel="icon" href="ikon-192.png">
@@ -21,45 +21,26 @@ h1{font-size:34px;line-height:1.05;font-weight:700;margin:14px 0 4px}
 header p{margin:0;color:var(--soft)}
 #ex{font-size:44px;font-weight:600;line-height:1.2;color:var(--moon);font-variant-numeric:tabular-nums;margin-top:12px}
 fieldset{border:0;margin:26px 0 0;padding:0}
-legend,.row{font-weight:700;padding:0}
-.row{display:flex;justify-content:space-between;gap:12px}
-.row output{color:var(--rose);font-variant-numeric:tabular-nums;white-space:nowrap}
-.set{margin-top:24px}
-input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#2b5057}
-input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#2b5057}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--moon)}
-input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--moon)}
-.check{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:16px;cursor:pointer}
-.check input{width:24px;height:24px;accent-color:var(--moon)}
-button{min-height:48px;padding:0 20px;border:0;border-radius:14px;background:var(--field);color:var(--ink);font:700 17px Nunito,system-ui,sans-serif;cursor:pointer}
-:focus-visible,#mode label:has(:focus-visible){outline:3px solid var(--rose);outline-offset:2px}
-.note{margin:12px 0 0;color:var(--rose);font-size:15px}
+legend{font-weight:700;padding:0}
+#install,#reset{width:100%}
+#install{margin-top:24px}
+button{min-height:48px;padding:0 20px;border:0;border-radius:14px;background:var(--field);color:var(--ink);font:700 17px Nunito,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .tip{color:var(--soft);font-size:15px;margin:20px 0 0}
 .go{position:sticky;bottom:0;padding:16px 0 calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 16px)}
 .go button{width:100%;min-height:58px;background:var(--rose);color:#2a1512;font-size:19px}
-#night{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center}
-#stage{display:flex;flex-direction:column;align-items:center;gap:22px}
-#stage>*{transition:opacity 3s}
-#night.dim #stage>*{opacity:.16}
-#night.text #now{font-size:clamp(44px,14vw,72px)}
-#night.dim.text #now{opacity:var(--lit,.75)}
-#mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:22px}
-#mode label{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--field);cursor:pointer}
-#mode input{position:absolute;opacity:0}
-#mode label:has(:checked){background:var(--moon);color:#0c2024;font-weight:700}
-#install{width:100%;margin-top:20px}
-#now{font-size:40px;font-weight:600;line-height:1.2;color:var(--moon);min-height:1.2em;font-variant-numeric:tabular-nums}
-#left{color:var(--soft)}
-#test,#reset{width:100%}
+#night{position:fixed;inset:0;overflow:auto;background:#000;padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px))}
+#stage{display:flex;flex-direction:column;max-width:480px;min-height:100%;margin:auto}
+#end{align-self:flex-end;background:none;color:var(--soft);margin-right:-12px}
+#now{flex:1;display:flex;align-items:center;justify-content:center;padding:16px 0;font-size:clamp(40px,14vw,68px);font-weight:600;line-height:1.2;color:#cfc6a9;font-variant-numeric:tabular-nums;white-space:nowrap}
+#answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#answers button{min-height:clamp(72px,15vh,112px);padding:0 8px;background:#10272b;color:#cfc6a9;font-size:28px;font-variant-numeric:tabular-nums;transition:background .15s,color .15s,opacity .15s}
+#answers .no{opacity:.35;text-decoration:line-through;cursor:default}
+#answers .yes{background:#cfc6a9;color:#0c2024}
 .span{display:grid;grid-template-columns:minmax(0,1fr) 84px auto 84px;align-items:center;gap:10px;margin-top:8px}
-.span input,.step input{width:100%;height:48px;border:0;border-radius:14px;background:var(--field);color:var(--ink);font:700 18px Nunito,system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.span input{width:100%;height:48px;border:0;border-radius:14px;background:var(--field);color:var(--ink);font:700 18px Nunito,system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
 fieldset .tip{margin:10px 0}
-.step{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px;margin-top:8px}
-.step button{font-size:24px;padding:0}
-#night .note{max-width:34ch;margin:0}
-.btns{display:flex;gap:12px}
-@media(prefers-reduced-motion:reduce){#stage>*{transition:none}}
+@media(prefers-reduced-motion:reduce){#answers button{transition:none}}
 </style>
 </head>
 <body>
@@ -74,11 +55,6 @@ fieldset .tip{margin:10px 0}
     <div id="ex" aria-label="Exempelfråga">354 + 7</div>
   </header>
 
-  <div id="mode" role="radiogroup" aria-label="Ljud">
-    <label for="mv"><input type="radio" name="mode" id="mv" value="1">Med röst</label>
-    <label for="mt"><input type="radio" name="mode" id="mt" value="0">Utan ljud</label>
-  </div>
-
   <fieldset><legend>Tal att räkna med</legend>
     <div class="span"><span>Första talet</span><input id="a0" inputmode="numeric" autocomplete="off" aria-label="Första talet, minst"><span>till</span><input id="a1" inputmode="numeric" autocomplete="off" aria-label="Första talet, högst"></div>
     <div class="span"><span>Plussa med</span><input id="b0" inputmode="numeric" autocomplete="off" aria-label="Plussa med, minst"><span>till</span><input id="b1" inputmode="numeric" autocomplete="off" aria-label="Plussa med, högst"></div>
@@ -86,33 +62,16 @@ fieldset .tip{margin:10px 0}
     <button id="reset" type="button" hidden>Återställ till 101–999 och 3–7</button>
   </fieldset>
 
-  <div class="set"><label class="row" for="pauseN">Tid att tänka, sekunder</label>
-    <div class="step"><button id="less" type="button" aria-label="Minska med 0,1 sekund">−</button><input id="pauseN" inputmode="decimal" autocomplete="off"><button id="more" type="button" aria-label="Öka med 0,1 sekund">+</button></div>
-    <input type="range" id="pause" min="0" max="30" step="0.5" aria-label="Tid att tänka, sekunder"></div>
-  <div class="set" id="speedBox"><label class="row" for="speed">Talhastighet <output id="speedO"></output></label>
-    <input type="range" id="speed" min="70" max="130" step="5"></div>
-  <div class="set"><label class="row" for="mins">Timer <output id="minsO"></output></label>
-    <input type="range" id="mins" min="5" max="90" step="5"></div>
-
-  <div class="set" id="testBox"><button id="test" type="button">Provlyssna på rösten</button>
-    <p class="note" id="vnote" role="status" hidden></p></div>
-
-  <label class="check" for="fade"><input type="checkbox" id="fade"> <span id="fadeT"></span></label>
-  <p class="tip" id="tip"></p>
+  <p class="tip">Tryck på rätt svar så kommer nästa tal. Är svaret fel får du försöka igen. Ingen klocka och inget ljud.</p>
   <button id="install" type="button" hidden>Installera på telefonen</button>
   <div class="go"><button id="start" type="button">Starta</button></div>
 </main>
 
 <div id="night" hidden>
   <div id="stage">
-    <svg width="150" height="150" viewBox="0 0 100 100" aria-hidden="true">
-      <defs><mask id="m"><rect width="100" height="100" fill="#fff"/><circle id="shade" cx="150" cy="50" r="46" fill="#000"/></mask></defs>
-      <g mask="url(#m)"><circle cx="50" cy="50" r="44" fill="#ece2c4"/><circle cx="34" cy="38" r="8" fill="#d3c8a6"/><circle cx="60" cy="66" r="10" fill="#d3c8a6"/><circle cx="30" cy="68" r="5" fill="#d3c8a6"/><circle cx="66" cy="30" r="5" fill="#d3c8a6"/></g>
-    </svg>
-    <div id="now"></div>
-    <div id="left"></div>
-    <p class="note" id="nnote" hidden></p>
-    <div class="btns"><button id="hold" type="button">Pausa</button><button id="end" type="button">Avsluta</button></div>
+    <button id="end" type="button">Avsluta</button>
+    <div id="now" role="status"></div>
+    <div id="answers"></div>
   </div>
 </div>
 
@@ -125,7 +84,7 @@ const LIMIT = {a: 9999, b: 999};
 // ---- Inställningar, sparas på telefonen ----
 // a och b är [minsta, största] för de två talen
 const START = {a: [101, 999], b: [3, 7]};
-const set = {...START, pause: 8, speed: 100, mins: 20, fade: true, sound: true, t: 0};
+const set = {...START, t: 0};
 const adopt = o => {
   // Äldre versioner sparade en svårighetsnivå med eget spann. Gör om den till a och b.
   if (o && !o.a && 'level' in o) {
@@ -144,27 +103,14 @@ const push = () => {
 const save = () => { set.t = Date.now(); store(); push(); };
 
 const rnd = ([lo, hi]) => lo + Math.floor(Math.random() * (hi - lo + 1));
-const sp = n => String(n).replace(/^(\d)(\d{3})$/, '$1 $2');
-const sec = n => String(n).replace('.', ',');
+const sp = n => String(n).replace(/^(\d+)(\d{3})$/, '$1 $2');
 
-const show = () => {
-  $('pause').value = set.pause; $('pauseN').value = sec(set.pause);
-  $('speedO').textContent = set.speed + ' %';
-  $('minsO').textContent = set.mins + ' minuter';
-  $('speed').value = set.speed; $('mins').value = set.mins; $('fade').checked = set.fade;
-  $(set.sound ? 'mv' : 'mt').checked = true;
-  $('speedBox').hidden = $('testBox').hidden = !set.sound;
-  $('fadeT').textContent = set.sound ? 'Sänk rösten gradvis mot slutet' : 'Tona ner talen gradvis mot slutet';
-  $('tip').textContent = set.sound
-    ? 'Skärmen blir nästan svart när du har startat. Låt sidan vara öppen; rösten är gjord för att fortsätta även när skärmen släcks.'
-    : 'Varje tal visas 1 sekund plus tiden att tänka. Appen spelar inget ljud, så egen musik kan fortsätta.';
-};
 const showRange = () => {
   $('ex').textContent = `${sp(rnd(set.a))} + ${rnd(set.b)}`;
   for (const k of ['a', 'b']) set[k].forEach((v, i) => { $(k + i).value = v; });
   $('reset').hidden = set.a + '' === START.a + '' && set.b + '' === START.b + '';
 };
-const rangeChanged = () => { save(); showRange(); if (set.sound) getClips().catch(() => {}); };
+const rangeChanged = () => { save(); showRange(); };
 const HELP = $('rnote').textContent;
 for (const k of ['a', 'b']) for (const i of [0, 1]) {
   $(k + i).onfocus = e => e.target.select();
@@ -182,46 +128,7 @@ for (const k of ['a', 'b']) for (const i of [0, 1]) {
 }
 $('reset').onclick = () => { Object.assign(set, START); $('rnote').textContent = HELP; rangeChanged(); };
 
-const setPause = n => {
-  if (Number.isFinite(n)) set.pause = Math.round(Math.min(60, Math.max(0, n)) * 10) / 10;
-  save(); show();
-};
-$('pause').oninput = e => setPause(+e.target.value);
-$('pauseN').onfocus = e => e.target.select();
-$('pauseN').onchange = e => setPause(parseFloat(e.target.value.replace(',', '.')));
-$('less').onclick = () => setPause(set.pause - .1);
-$('more').onclick = () => setPause(set.pause + .1);
-for (const k of ['speed', 'mins']) {
-  $(k).oninput = e => { set[k] = +e.target.value; save(); show(); };
-}
-$('mode').onchange = e => { set.sound = e.target.value === '1'; save(); show(); if (set.sound) getClips().catch(() => {}); };
-$('fade').onchange = e => { set.fade = e.target.checked; save(); };
-show();
-
-// ---- Inspelad svensk röst ----
-// tal/*.json innehåller en MP3 per tal: a354 = "354 plus", b7 = "7", t3 = "3000".
-// Varje fil har 25 tal i följd (a0 = 1-24, a1 = 25-49 ...). Breda spann använder åtta slumpade filer per besök.
-const order = Array.from({length: 40}, (_, i) => [Math.random(), i]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-function pool(k) {
-  const [lo, hi] = set[k], by = {};
-  for (let n = lo; n <= hi; n++) (by[n % 1000 ? Math.floor(n % 1000 / 25) : 't'] ??= []).push(n);
-  const files = order.filter(i => by[i]).slice(0, 8);
-  if (by.t && (k === 'a')) files.push('t');
-  return {files: files.map(i => i === 't' ? 't' : k + i), nums: files.flatMap(i => by[i])};
-}
-const cache = {};
-const load = f => cache[f] ??= fetch(`tal/${f}.json`).then(r => {
-  if (!r.ok) throw Error(r.status);
-  return r.json();
-}).catch(e => { delete cache[f]; throw e; });
-async function getClips() {
-  const a = pool('a'), b = pool('b');
-  const files = new Set([...a.files, ...b.files]);
-  if (set.a[1] > 1000) files.add('t');
-  return {a: a.nums, b: b.nums, mp3: Object.assign({}, ...await Promise.all([...files].map(load)))};
-}
 showRange();
-if (set.sound) getClips().catch(() => {});
 
 // På Claude-sidan sparas inställningarna även i kontot, eftersom webbläsarens lagring kan saknas där
 (async () => {
@@ -233,7 +140,7 @@ if (set.sound) getClips().catch(() => {});
     if (snap.metadata?.fromCache && !snap.exists) return;
     remote = doc;
     const o = snap.exists ? snap.data() : null;
-    if (o && o.t > set.t) { adopt(JSON.parse(JSON.stringify(o))); store(); show(); showRange(); }
+    if (o && o.t > set.t) { adopt(JSON.parse(JSON.stringify(o))); store(); showRange(); }
     else if (set.t && (!o || o.t < set.t)) push();
   } catch {}
 })();
@@ -242,188 +149,37 @@ const commit = () => { if (document.activeElement?.matches?.('input')) document.
 addEventListener('pagehide', commit);
 document.addEventListener('visibilitychange', () => { if (document.hidden) commit(); });
 
-// ---- Ljudspår: alla frågor och pauser i en enda MP3 ----
-const FRAME = 576 / 22050; // sekunder per MP3-ram
-const frameLen = (d, i) => 104 + (d[i + 2] >> 1 & 1);
-const SILENT = new Uint8Array(104);
-SILENT.set([0xff, 0xf3, 0x40, 0xc4]);
-const quiet = sec => {
-  const n = Math.max(1, Math.round(sec / FRAME)), d = new Uint8Array(104 * n);
-  for (let i = 0; i < n; i++) d.set(SILENT, 104 * i);
-  return {d, n};
-};
-// Sänker volymen genom att ändra global_gain (bit 30-37 efter ramhuvudet), 1,5 dB per steg
-function clip(b64, steps) {
-  const d = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-  let n = 0;
-  for (let i = 0; i < d.length; i += frameLen(d, i), n++) {
-    const g = (d[i + 7] & 3) << 6 | d[i + 8] >> 2;
-    const v = Math.max(0, g - steps);
-    d[i + 7] = d[i + 7] & 0xfc | v >> 6;
-    d[i + 8] = (v & 63) << 2 | d[i + 8] & 3;
-  }
-  return {d, n};
-}
-const any = a => a[Math.floor(Math.random() * a.length)];
-let last = '';
-function question({a, b, mp3}, steps) {
+// ---- Frågor ----
+// Nästa tal kommer bara när rätt svar har tryckts. Skärmen får slockna som vanligt om man somnar.
+const shuffle = l => l.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+let last = '', next;
+function ask() {
   let x, y, text, tries = 0;
   do {
-    x = any(a); y = any(b);
-    text = `${sp(x)} + ${y}`;
+    x = rnd(set.a); y = rnd(set.b); text = `${sp(x)} + ${y}`;
   } while (text === last && ++tries < 20);
   last = text;
-  const keys = x > 1000 && x % 1000 ? ['t' + Math.floor(x / 1000), 'a' + x % 1000, 'b' + y] : ['a' + x, 'b' + y];
-  return {text, parts: keys.map(k => clip(mp3[k], steps))};
+  const sum = x + y;
+  // Slumpa hur många fel som är lägre, så att rätt svar lika ofta är lägst, högst eller mittemellan
+  const near = [1, 2, 3, 10];
+  const low = shuffle(near.map(d => sum - d).filter(n => n > 0)).slice(0, rnd([0, 3]));
+  const wrong = [...low, ...shuffle(near.map(d => sum + d)).slice(0, 3 - low.length)];
+  let done = false;
+  $('now').textContent = text;
+  $('answers').replaceChildren(...shuffle([sum, ...wrong]).map(n => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = sp(n);
+    b.onclick = () => {
+      if (done) return;
+      if (n !== sum) { b.className = 'no'; b.setAttribute('aria-disabled', 'true'); return; }
+      done = true; b.className = 'yes';
+      next = setTimeout(ask, 350);
+    };
+    return b;
+  }));
 }
-// Talhastigheten ändrar hela spåret, så pauser och längd räknas om för att stämma i verklig tid
-function build(clips, secs, count = Infinity) {
-  const rate = set.speed / 100, max = secs * rate / FRAME;
-  const parts = [], marks = [];
-  let n = 0;
-  const add = p => { parts.push(p.d); n += p.n; };
-  add(quiet(.4));
-  while (marks.length < count) {
-    const left = 1 - n / max;
-    const q = question(clips, set.fade && left < 1 / 3 ? Math.round(8 * (1 - left * 3)) : 0);
-    if (n + q.parts.reduce((s, p) => s + p.n, 0) > max) break;
-    marks.push({at: n * FRAME, text: q.text});
-    q.parts.forEach(add);
-    if (count === Infinity) add(quiet(Math.min(set.pause * rate, Math.max(0, max - n) * FRAME)));
-  }
-  add(quiet(.3));
-  return {blob: new Blob(parts, {type: 'audio/mpeg'}), marks, total: n * FRAME};
-}
-
-// ---- Uppspelning ----
-const au = new Audio();
-let url, state = 'off', run = 0, track, dim;
-function source(blob) {
-  if (url) URL.revokeObjectURL(url);
-  au.src = url = URL.createObjectURL(blob);
-}
-// Startar ljudet direkt i knapptrycket (krävs på iPhone) och byter sedan till det riktiga spåret
-async function play(make) {
-  const r = ++run;
-  source(new Blob([quiet(.2).d], {type: 'audio/mpeg'}));
-  au.play().catch(() => {});
-  const t = make(await getClips());
-  if (r !== run) return null;
-  source(t.blob);
-  au.defaultPlaybackRate = au.playbackRate = set.speed / 100;
-  return t;
-}
-const ERR = 'Rösten kunde inte hämtas. Kontrollera internetanslutningen och försök igen.';
-const note = (id, t) => { $(id).textContent = t; $(id).hidden = !t; };
-
-$('test').onclick = async () => {
-  note('vnote', '');
-  try { if (await play(c => build(c, 60, 1))) await au.play(); }
-  catch (e) { if (e.name !== 'AbortError') note('vnote', ERR); }
-};
-
-function wake() {
-  $('night').classList.remove('dim');
-  clearTimeout(dim);
-  if (state === 'on' || state === 'done') dim = setTimeout(() => $('night').classList.add('dim'), 8000);
-}
-// Utan ljud: en egen klocka i stället för ljudspåret. Allt räknas i verkliga sekunder.
-let vis = null, lock = null;
-const pos = () => vis ? vis.done + (state === 'on' ? (Date.now() - vis.since) / 1000 : 0) : au.currentTime / (set.speed / 100);
-const total = () => vis ? vis.total : track.total / (set.speed / 100);
-async function keepAwake() {
-  const l = await navigator.wakeLock?.request('screen').catch(() => null);
-  if (state !== 'on' || !vis) return l?.release();
-  if (l) lock = l; else note('nnote', 'Skärmen kan slockna av sig själv här. Sätt en längre skärmtid i telefonens inställningar.');
-}
-const letSleep = () => { lock?.release().catch(() => {}); lock = null; };
-function visTick() {
-  const p = pos();
-  if (p >= vis.total) return finish();
-  if (p >= vis.next) {
-    let q, tries = 0;
-    do q = `${sp(rnd(set.a))} + ${rnd(set.b)}`; while (q === last && ++tries < 20);
-    last = vis.text = q;
-    vis.next = p + 1 + set.pause;
-    $('now').animate?.([{opacity: 0}, {}], {duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 400});
-  }
-  const left = 1 - p / vis.total;
-  $('night').style.setProperty('--lit', set.fade && left < 1 / 3 ? .25 + 1.5 * left : .75);
-  draw();
-}
-function visRun() {
-  vis.since = Date.now(); state = 'on';
-  $('hold').textContent = 'Pausa'; $('hold').hidden = false;
-  clearInterval(vis.timer); vis.timer = setInterval(visTick, 50);
-  keepAwake(); visTick(); wake();
-}
-function visPause() {
-  vis.done = pos(); state = 'paused'; clearInterval(vis.timer); letSleep();
-  $('hold').textContent = 'Fortsätt'; $('now').textContent = 'Pausad'; wake();
-}
-document.addEventListener('visibilitychange', () => { if (!document.hidden && vis && state === 'on') keepAwake(); });
-
-function draw() {
-  if (state !== 'on') return;
-  const p = pos(), min = Math.ceil((total() - p) / 60);
-  $('left').textContent = min > 1 ? `${min} minuter kvar` : 'Sista minuten';
-  $('shade').setAttribute('cx', 50 + 92 * Math.max(0, 1 - p / total()));
-  $('now').textContent = vis ? vis.text : (track.marks.findLast(m => m.at <= au.currentTime) || {text: ''}).text;
-}
-au.ontimeupdate = draw;
-au.onplaying = () => {
-  if (vis || (state !== 'ready' && state !== 'paused')) return;
-  state = 'on'; $('hold').textContent = 'Pausa'; $('hold').hidden = false;
-  draw(); wake();
-};
-au.onpause = () => {
-  if (vis || state !== 'on' || au.ended) return;
-  state = 'paused'; $('hold').textContent = 'Fortsätt'; $('now').textContent = 'Pausad'; wake();
-};
-au.onended = () => { if (state === 'on' && !vis) finish(); };
-function finish() {
-  state = 'done';
-  if (vis) { clearInterval(vis.timer); letSleep(); }
-  $('now').textContent = 'God natt'; $('left').textContent = '';
-  $('hold').hidden = true; $('end').textContent = 'Tillbaka';
-  wake();
-}
-$('start').onclick = async () => {
-  state = 'load';
-  $('setup').hidden = true; $('night').hidden = false; $('hold').hidden = true;
-  $('now').textContent = ''; $('left').textContent = 'Hämtar rösten';
-  $('end').textContent = 'Avsluta'; $('shade').setAttribute('cx', 142);
-  note('nnote', '');
-  $('night').classList.toggle('text', !set.sound);
-  if (!set.sound) {
-    run++; au.pause();
-    vis = {total: set.mins * 60, done: 0, since: 0, next: 0, text: ''};
-    return visRun();
-  }
-  vis = null; wake();
-  try {
-    const t = await play(c => build(c, set.mins * 60));
-    if (!t) return;
-    track = t; state = 'ready';
-    if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title: 'Sömnmatte'});
-    await au.play();
-  } catch (e) {
-    if (state === 'ready' && e.name === 'NotAllowedError') {
-      state = 'paused'; $('left').textContent = 'Tryck för att börja';
-      $('hold').textContent = 'Fortsätt'; $('hold').hidden = false;
-    } else if (state === 'load' || state === 'ready') { $('left').textContent = ''; note('nnote', ERR); }
-  }
-};
-$('hold').onclick = () => {
-  if (vis) return state === 'on' ? visPause() : visRun();
-  state === 'on' ? au.pause() : au.play().catch(() => {}); };
-$('end').onclick = () => {
-  run++; state = 'off'; au.pause(); clearTimeout(dim);
-  if (vis) { clearInterval(vis.timer); letSleep(); }
-  $('night').hidden = true; $('setup').hidden = false;
-};
-$('night').addEventListener('pointerdown', wake);
-document.addEventListener('keydown', wake);
+$('start').onclick = () => { $('setup').hidden = true; $('night').hidden = false; ask(); };
+$('end').onclick = () => { clearTimeout(next); $('night').hidden = true; $('setup').hidden = false; };
 
 // ---- Installation: bara när appen ligger på en egen adress ----
 if (self === top && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
@@ -432,10 +188,10 @@ if (self === top && 'serviceWorker' in navigator && /^https?:$/.test(location.pr
   document.head.append(m);
   navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.storage?.persist?.().catch(() => {});
-  let ask;
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('install').hidden = false; });
+  let prompt;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('install').hidden = false; });
   addEventListener('appinstalled', () => { $('install').hidden = true; });
-  $('install').onclick = async () => { $('install').hidden = true; await ask?.prompt(); };
+  $('install').onclick = async () => { $('install').hidden = true; await prompt?.prompt(); };
 }
 }
 </script>

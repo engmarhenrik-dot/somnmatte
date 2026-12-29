@@ -1,11 +1,10 @@
-// Sparar appen och rösten på telefonen så att allt fungerar utan internet
-const CACHE = 'somnmatte-1';
-const VOICE = ['tal/t.json', ...['a', 'b'].flatMap(k => Array.from({length: 40}, (_, i) => `tal/${k}${i}.json`))];
+// Sparar appen på telefonen så att allt fungerar utan internet
+const CACHE = 'somnmatte-2';
 const SHELL = ['./', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png'];
 
 addEventListener('install', e => {
   skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll([...SHELL, ...VOICE])));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))));
 });
 addEventListener('activate', e => {
   e.waitUntil(caches.keys()
